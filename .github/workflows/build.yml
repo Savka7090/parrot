@@ -35,7 +35,12 @@ jobs:
           exit $code
       - name: Show errors
         if: failure()
-        run: grep -n -i -E "error|failed|traceback|not found" build.log | tail -40
+        run: |
+          echo "=== real error lines ==="
+          grep -n -E " error:|fatal error|undefined reference|ErrorReturnCode|No such file|not found" build.log | tail -25 | cut -c1-230
+          echo "=== before last traceback ==="
+          N=$(grep -n "Traceback" build.log | tail -2 | head -1 | cut -d: -f1)
+          if [ -z "$N" ]; then tail -60 build.log | cut -c1-230; else S=$((N-25)); [ $S -lt 1 ] && S=1; sed -n "${S},$((N+12))p" build.log | cut -c1-230; fi
       - uses: actions/upload-artifact@v4
         if: success()
         with:
