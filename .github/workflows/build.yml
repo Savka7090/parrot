@@ -21,15 +21,23 @@ jobs:
           sudo apt-get install -y git zip unzip build-essential libffi-dev libssl-dev autoconf automake libtool pkg-config cmake
           pip install buildozer "cython==0.29.34"
       - name: Build
-        run: |
-          set +o pipefail
-          yes | buildozer -v android debug || true
-          SDK=$HOME/.buildozer/android/platform/android-sdk
-          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;33.0.2" "platforms;android-33" || true
-          yes | buildozer -v android debug
         env:
           BUILDOZER_WARN_ON_ROOT: "0"
+        run: |
+          set +e
+          set +o pipefail
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          yes | buildozer -v android debug > build.log 2>&1
+          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;33.0.2" "platforms;android-33" >> build.log 2>&1
+          yes | buildozer -v android debug >> build.log 2>&1
+          code=$?
+          echo "buildozer exit code: $code"
+          exit $code
+      - name: Show errors
+        if: failure()
+        run: grep -n -i -E "error|failed|traceback|not found" build.log | tail -40
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: parrot-apk
           path: bin/*.apk
