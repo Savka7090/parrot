@@ -5,7 +5,7 @@ package.domain = org.parrot
 source.dir = .
 source.include_exts = py,png,jpg,json
 version = 1.0
-requirements = python3==3.11.15,cython==0.29.34,pygame==2.6.1
+requirements = hostpython3==3.11.15,python3==3.11.15,cython==0.29.34,pygame==2.6.1
 orientation = landscape
 fullscreen = 1
 android.api = 33
